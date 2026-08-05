@@ -1,18 +1,16 @@
 import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import Database from 'better-sqlite3';
-import { drizzle as drizzleSqlite } from 'drizzle-orm/better-sqlite3';
 import dotenv from 'dotenv';
 import * as schema from './schema.js';
 
 dotenv.config();
 
 let db;
-let isPostgres = true;
+let pool;
 
 const pgConnectionString = process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/ai_study_planner';
 
-// Raw SQL initialization strings for PostgreSQL
+// Raw SQL initialization for PostgreSQL tables
 const createPgTablesQuery = `
 CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
@@ -127,136 +125,29 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 );
 `;
 
-const pool = new pg.Pool({
-  connectionString: pgConnectionString,
-  connectionTimeoutMillis: 3000,
-});
-
 export async function initDb() {
   try {
+    const isProduction = process.env.NODE_ENV === 'production' || pgConnectionString.includes('sslmode=require');
+    pool = new pg.Pool({
+      connectionString: pgConnectionString,
+      ssl: isProduction ? { rejectUnauthorized: false } : false
+    });
+
     const client = await pool.connect();
     console.log('✅ Connected to PostgreSQL database');
     await client.query(createPgTablesQuery);
     client.release();
     db = drizzle(pool, { schema });
-    isPostgres = true;
-    return { db, isPostgres };
+    return { db, isPostgres: true };
   } catch (err) {
-    console.warn('⚠️ Could not connect to PostgreSQL. Using SQLite fallback for instant execution:', err.message);
-    const sqlite = new Database('./ai_study_planner.db');
-    sqlite.exec(`
-      CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT NOT NULL UNIQUE,
-        password_hash TEXT NOT NULL,
-        avatar_url TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE TABLE IF NOT EXISTS user_settings (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER UNIQUE NOT NULL,
-        study_hours_per_day INTEGER DEFAULT 4,
-        preferred_study_time TEXT DEFAULT 'Morning',
-        learning_style TEXT DEFAULT 'Visual',
-        notifications_enabled BOOLEAN DEFAULT 1,
-        theme TEXT DEFAULT 'dark',
-        gemini_api_key TEXT
-      );
-      CREATE TABLE IF NOT EXISTS subjects (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        name TEXT NOT NULL,
-        color TEXT DEFAULT '#6366f1',
-        icon TEXT DEFAULT 'BookOpen',
-        priority TEXT DEFAULT 'Medium',
-        exam_date TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE TABLE IF NOT EXISTS topics (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        subject_id INTEGER NOT NULL,
-        user_id INTEGER NOT NULL,
-        title TEXT NOT NULL,
-        description TEXT,
-        difficulty TEXT DEFAULT 'Medium',
-        estimated_hours INTEGER DEFAULT 2,
-        status TEXT DEFAULT 'Not Started',
-        notes TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE TABLE IF NOT EXISTS study_plans (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        title TEXT NOT NULL,
-        target_exam_date TEXT,
-        daily_hours INTEGER DEFAULT 4,
-        ai_strategy_summary TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE TABLE IF NOT EXISTS study_sessions (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        study_plan_id INTEGER,
-        user_id INTEGER NOT NULL,
-        subject_id INTEGER,
-        topic_id INTEGER,
-        title TEXT NOT NULL,
-        date TEXT NOT NULL,
-        start_time TEXT,
-        end_time TEXT,
-        duration_minutes INTEGER DEFAULT 60,
-        status TEXT DEFAULT 'Pending',
-        notes TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE TABLE IF NOT EXISTS flashcards (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        subject_id INTEGER,
-        topic_id INTEGER,
-        front TEXT NOT NULL,
-        back TEXT NOT NULL,
-        mastered BOOLEAN DEFAULT 0,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE TABLE IF NOT EXISTS quizzes (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        subject_id INTEGER,
-        topic_id INTEGER,
-        title TEXT NOT NULL,
-        questions TEXT NOT NULL,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE TABLE IF NOT EXISTS quiz_attempts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        quiz_id INTEGER NOT NULL,
-        user_id INTEGER NOT NULL,
-        score INTEGER NOT NULL,
-        total_questions INTEGER NOT NULL,
-        answers TEXT NOT NULL,
-        completed_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-      CREATE TABLE IF NOT EXISTS chat_messages (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER NOT NULL,
-        subject_id INTEGER,
-        topic_id INTEGER,
-        sender TEXT NOT NULL,
-        message TEXT NOT NULL,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      );
-    `);
-    db = drizzleSqlite(sqlite, { schema });
-    isPostgres = false;
-    return { db, isPostgres, sqlite };
+    console.error('❌ Failed to connect to PostgreSQL database:', err.message);
+    throw err;
   }
 }
 
 export function getDb() {
   if (!db) {
-    throw new Error('Database not initialized yet. Call initDb() first.');
+    throw new Error('Database not initialized. Call initDb() first.');
   }
-  return { db, pool, isPostgres };
+  return { db, pool, isPostgres: true };
 }
