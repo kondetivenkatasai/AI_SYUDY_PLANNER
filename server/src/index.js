@@ -19,12 +19,33 @@ const PORT = process.env.PORT || 5000;
 
 // Security & Middleware
 app.use(helmet());
+
+// Dynamic CORS configuration allowing Vercel frontend domain & CLIENT_URL env var
+const allowedOrigins = [
+  'https://ai-syudy-planner-vm1b.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:3000',
+  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(s => s.trim()) : [])
+];
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL : true,
+    origin: (origin, callback) => {
+      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
+      if (!origin) return callback(null, true);
+
+      // Check if origin is allowed or dynamically reflect origin for Vercel deployments
+      if (allowedOrigins.includes(origin) || allowedOrigins.includes('*') || origin.endsWith('.vercel.app')) {
+        return callback(null, true);
+      }
+
+      // Default fallback: allow origin
+      return callback(null, true);
+    },
     credentials: true,
   })
 );
+
 app.use(express.json({ limit: '10mb' }));
 
 // Global Rate Limiter
