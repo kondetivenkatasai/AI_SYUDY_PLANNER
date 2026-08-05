@@ -1,0 +1,74 @@
+import axios from 'axios';
+
+const API = axios.create({
+  baseURL: '/api',
+});
+
+// Request interceptor to add Bearer token
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+}, (error) => Promise.reject(error));
+
+// Response interceptor for auth expiration
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export const authAPI = {
+  login: (data) => API.post('/auth/login', data),
+  register: (data) => API.post('/auth/register', data),
+  getMe: () => API.get('/auth/me'),
+};
+
+export const subjectsAPI = {
+  getAll: () => API.get('/subjects'),
+  createSubject: (data) => API.post('/subjects', data),
+  updateSubject: (id, data) => API.put(`/subjects/${id}`, data),
+  deleteSubject: (id) => API.delete(`/subjects/${id}`),
+  createTopic: (data) => API.post('/subjects/topics', data),
+  updateTopic: (id, data) => API.put(`/subjects/topics/${id}`, data),
+  deleteTopic: (id) => API.delete(`/subjects/topics/${id}`),
+};
+
+export const studyPlanAPI = {
+  generate: (data) => API.post('/study-plans/generate', data),
+  getAllPlans: () => API.get('/study-plans'),
+  getSessions: (params) => API.get('/study-plans/sessions', { params }),
+  createCustomSession: (data) => API.post('/study-plans/sessions', data),
+  updateSessionStatus: (id, data) => API.patch(`/study-plans/sessions/${id}`, data),
+};
+
+export const aiTutorAPI = {
+  getNotes: (params) => API.get('/ai-tutor/notes', { params }),
+  getFlashcards: (params) => API.get('/ai-tutor/flashcards', { params }),
+  toggleFlashcard: (id) => API.patch(`/ai-tutor/flashcards/${id}/mastered`),
+  generateQuiz: (data) => API.post('/ai-tutor/quiz', data),
+  submitQuizAttempt: (data) => API.post('/ai-tutor/quiz/attempt', data),
+  getChatHistory: (params) => API.get('/ai-tutor/chat', { params }),
+  sendChatMessage: (data) => API.post('/ai-tutor/chat', data),
+};
+
+export const analyticsAPI = {
+  getDashboard: () => API.get('/analytics/dashboard'),
+};
+
+export const settingsAPI = {
+  get: () => API.get('/settings'),
+  update: (data) => API.put('/settings', data),
+};
+
+export default API;

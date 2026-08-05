@@ -1,0 +1,30 @@
+{
+  "name": "ai-study-planner-server",
+  "version": "1.0.0",
+  "description": "Production-ready AI Study Planner Backend API",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@google/genai": "latest",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "drizzle-orm": "^0.30.10",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.2.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.11.5",
+    "better-sqlite3": "^9.6.0",
+    "drizzle-orm-sqlite": "npm:drizzle-orm@^0.30.10",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.20.18"
+  }
+}
