@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Eye, EyeOff, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
 export default function Register({ onSwitchToLogin }) {
   const { register } = useAuth();
@@ -11,6 +11,7 @@ export default function Register({ onSwitchToLogin }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeField, setActiveField] = useState(null); // 'name' | 'email' | 'password' | null
 
   const slides = [
     "Join thousands of students building smarter study habits...",
@@ -40,41 +41,131 @@ export default function Register({ onSwitchToLogin }) {
     }
   };
 
+  // 2D Character Eye Tracking Calculations
+  const textLength = email ? email.length : name ? name.length : 0;
+  const pupilX = (activeField === 'email' || activeField === 'name') ? Math.min(Math.max((textLength - 8) * 0.4, -6), 6) : 0;
+  const pupilY = (activeField === 'email' || activeField === 'name') ? 3 : activeField === 'password' ? -1 : 0;
+  
+  const isHandsCovering = activeField === 'password' && !showPassword;
+  const isHandsPeeking = activeField === 'password' && showPassword;
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 md:p-8 bg-gradient-to-br from-[#724d57] via-[#8c5c68] to-[#52333b] relative overflow-hidden font-sans">
-      {/* Background Soft Glows */}
-      <div className="absolute top-10 left-10 w-96 h-96 bg-[#a87481]/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#4a2e36]/30 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-4 md:p-8 bg-gradient-to-br from-[#724d57] via-[#8c5c68] to-[#52333b] relative overflow-hidden font-sans select-none">
+      {/* Background Soft Glows & 2D Floating Particles */}
+      <div className="absolute top-10 left-10 w-96 h-96 bg-[#a87481]/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
+      <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#4a2e36]/30 rounded-full blur-3xl pointer-events-none animate-pulse" />
 
       {/* Main Container Card */}
       <div className="w-full max-w-4xl bg-[#f6f6f9] rounded-[32px] shadow-2xl p-3 md:p-4 border border-white/20 flex flex-col md:flex-row relative z-10 overflow-hidden min-h-[540px]">
 
         {/* Left Side - Form Section */}
-        <div className="w-full md:w-1/2 p-6 md:p-10 flex flex-col justify-between">
+        <div className="w-full md:w-1/2 p-6 md:p-8 flex flex-col justify-between">
           <div>
-            <h1 className="text-3xl md:text-4xl font-extrabold text-[#1e1e24] tracking-tight mb-1">
-              Create Account
-            </h1>
-            <p className="text-xs md:text-sm text-[#7e7e8f] font-medium mb-6">
-              Start your 30 days trial and study smarter today
-            </p>
+            {/* 2D Interactive Animated Character Header */}
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h1 className="text-3xl md:text-4xl font-extrabold text-[#1e1e24] tracking-tight mb-1">
+                  Create Account
+                </h1>
+                <p className="text-xs md:text-sm text-[#7e7e8f] font-medium">
+                  Start your 30 days trial today
+                </p>
+              </div>
+
+              {/* 2D Animated Mascot SVG */}
+              <div className="relative w-20 h-20 flex-shrink-0 bg-gradient-to-br from-[#f0dce3] to-[#e2c7d2] rounded-2xl p-1.5 shadow-inner border border-white/60 flex items-center justify-center overflow-hidden">
+                <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-md overflow-visible">
+                  <defs>
+                    <linearGradient id="bodyGradReg" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#8c5c68" />
+                      <stop offset="100%" stopColor="#5c3842" />
+                    </linearGradient>
+                    <linearGradient id="earGradReg" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#b58290" />
+                      <stop offset="100%" stopColor="#754753" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Animated Ears */}
+                  <ellipse cx="28" cy="22" rx="10" ry="16" fill="url(#earGradReg)" className="transition-transform duration-300 origin-bottom" style={{ transform: activeField ? 'rotate(-6deg)' : 'rotate(0deg)' }} />
+                  <ellipse cx="72" cy="22" rx="10" ry="16" fill="url(#earGradReg)" className="transition-transform duration-300 origin-bottom" style={{ transform: activeField ? 'rotate(6deg)' : 'rotate(0deg)' }} />
+
+                  {/* Main Head Body */}
+                  <rect x="18" y="26" width="64" height="60" rx="30" fill="url(#bodyGradReg)" />
+
+                  {/* Cute Blushing Cheeks */}
+                  <circle cx="30" cy="58" r="6" fill="#f87171" opacity="0.4" />
+                  <circle cx="70" cy="58" r="6" fill="#f87171" opacity="0.4" />
+
+                  {/* EYES CONTAINER */}
+                  <g className="transition-all duration-300">
+                    <circle cx="36" cy="46" r="11" fill="#ffffff" />
+                    {!isHandsCovering && (
+                      <circle
+                        cx={36 + pupilX}
+                        cy={46 + pupilY}
+                        r={isHandsPeeking ? 3.5 : 5}
+                        fill="#1e1e24"
+                        className="transition-all duration-150"
+                      />
+                    )}
+                    {!isHandsCovering && <circle cx={34 + pupilX} cy={44 + pupilY} r="1.8" fill="#ffffff" />}
+
+                    <circle cx="64" cy="46" r="11" fill="#ffffff" />
+                    {!isHandsCovering && (
+                      <circle
+                        cx={64 + pupilX}
+                        cy={46 + pupilY}
+                        r={isHandsPeeking ? 3.5 : 5}
+                        fill="#1e1e24"
+                        className="transition-all duration-150"
+                      />
+                    )}
+                    {!isHandsCovering && <circle cx={62 + pupilX} cy={44 + pupilY} r="1.8" fill="#ffffff" />}
+                  </g>
+
+                  {/* Mouth */}
+                  {loading ? (
+                    <circle cx="50" cy="64" r="4" fill="#ffffff" className="animate-ping" />
+                  ) : activeField === 'password' ? (
+                    <ellipse cx="50" cy="64" rx="4" ry="2" fill="#ffffff" />
+                  ) : (
+                    <path d="M 44 62 Q 50 68 56 62" fill="none" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />
+                  )}
+
+                  {/* HANDS (2D Cover Eyes Animation) */}
+                  <g className="transition-all duration-300 ease-out" style={{
+                    transform: isHandsCovering 
+                      ? 'translateY(-16px)' 
+                      : isHandsPeeking 
+                      ? 'translateY(-10px) scaleX(0.7)' 
+                      : 'translateY(18px)'
+                  }}>
+                    <circle cx="34" cy="58" r="10" fill="#724551" stroke="#52303a" strokeWidth="1.5" />
+                    <circle cx="66" cy="58" r="10" fill="#724551" stroke="#52303a" strokeWidth="1.5" />
+                  </g>
+                </svg>
+              </div>
+            </div>
 
             {error && (
-              <div className="mb-4 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center gap-3 text-rose-600 text-xs font-medium">
+              <div className="mb-4 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center gap-3 text-rose-600 text-xs font-medium animate-bounce">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-3.5">
+            <form onSubmit={handleSubmit} className="space-y-3 mt-4">
               <div>
                 <input
                   type="text"
                   required
                   value={name}
+                  onFocus={() => setActiveField('name')}
+                  onBlur={() => setActiveField(null)}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Full Name"
-                  className="w-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.03)] border border-slate-100 rounded-2xl px-5 py-3.5 text-sm text-[#1e1e24] placeholder-[#a0a0b0] focus:outline-none focus:ring-2 focus:ring-[#8c5c68]/40 transition"
+                  className="w-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.03)] border border-slate-200/80 rounded-2xl px-5 py-3.5 text-sm text-[#1e1e24] placeholder-[#a0a0b0] focus:outline-none focus:ring-2 focus:ring-[#8c5c68]/50 focus:border-transparent transition"
                 />
               </div>
 
@@ -83,9 +174,11 @@ export default function Register({ onSwitchToLogin }) {
                   type="email"
                   required
                   value={email}
+                  onFocus={() => setActiveField('email')}
+                  onBlur={() => setActiveField(null)}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email"
-                  className="w-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.03)] border border-slate-100 rounded-2xl px-5 py-3.5 text-sm text-[#1e1e24] placeholder-[#a0a0b0] focus:outline-none focus:ring-2 focus:ring-[#8c5c68]/40 transition"
+                  placeholder="Email address"
+                  className="w-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.03)] border border-slate-200/80 rounded-2xl px-5 py-3.5 text-sm text-[#1e1e24] placeholder-[#a0a0b0] focus:outline-none focus:ring-2 focus:ring-[#8c5c68]/50 focus:border-transparent transition"
                 />
               </div>
 
@@ -95,14 +188,17 @@ export default function Register({ onSwitchToLogin }) {
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
+                    onFocus={() => setActiveField('password')}
+                    onBlur={() => setActiveField(null)}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Password"
-                    className="w-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.03)] border border-slate-100 rounded-2xl px-5 py-3.5 pr-12 text-sm text-[#1e1e24] placeholder-[#a0a0b0] focus:outline-none focus:ring-2 focus:ring-[#8c5c68]/40 transition"
+                    className="w-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.03)] border border-slate-200/80 rounded-2xl px-5 py-3.5 pr-12 text-sm text-[#1e1e24] placeholder-[#a0a0b0] focus:outline-none focus:ring-2 focus:ring-[#8c5c68]/50 focus:border-transparent transition"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#a0a0b0] hover:text-[#5e5f6e] transition"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#a0a0b0] hover:text-[#5e5f6e] transition p-1 cursor-pointer"
+                    title={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -112,9 +208,22 @@ export default function Register({ onSwitchToLogin }) {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#8c5c68] hover:bg-[#784d58] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-[#8c5c68]/30 active:scale-[0.99] transition text-sm flex items-center justify-center gap-2 disabled:opacity-50 mt-4 cursor-pointer"
+                className="w-full bg-gradient-to-r from-[#8c5c68] to-[#6d4551] hover:from-[#784d58] hover:to-[#5c3843] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-[#8c5c68]/30 active:scale-[0.99] transition-all duration-200 text-sm flex items-center justify-center gap-2 disabled:opacity-50 mt-4 cursor-pointer"
               >
-                {loading ? 'Creating Account...' : 'Get Started Free'}
+                {loading ? (
+                  <span className="flex items-center gap-2">
+                    <svg className="animate-spin h-4 w-4 text-white" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                    </svg>
+                    Creating account...
+                  </span>
+                ) : (
+                  <>
+                    <span>Create Account</span>
+                    <Sparkles className="w-4 h-4 opacity-80" />
+                  </>
+                )}
               </button>
             </form>
           </div>
@@ -122,14 +231,14 @@ export default function Register({ onSwitchToLogin }) {
           <div>
             {/* Social Divider */}
             <div className="text-center text-xs text-[#a0a0b0] font-medium my-4 relative flex items-center justify-center before:flex-1 before:border-t before:border-slate-200 after:flex-1 after:border-t after:border-slate-200 before:mr-3 after:ml-3">
-              Or continue with
+              Or signup with
             </div>
 
             {/* Social Buttons */}
             <div className="flex items-center justify-center gap-4">
               <button
                 type="button"
-                className="w-16 h-12 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition cursor-pointer"
+                className="w-16 h-11 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign up with Google"
               >
                 <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -142,7 +251,7 @@ export default function Register({ onSwitchToLogin }) {
 
               <button
                 type="button"
-                className="w-16 h-12 bg-white rounded-2xl border border-slate-200/60 shadow-md hover:shadow-lg flex items-center justify-center transition cursor-pointer"
+                className="w-16 h-11 bg-white rounded-2xl border border-slate-200/60 shadow-md hover:shadow-lg flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign up with Apple"
               >
                 <svg className="w-5 h-5 fill-slate-900" viewBox="0 0 24 24">
@@ -152,7 +261,7 @@ export default function Register({ onSwitchToLogin }) {
 
               <button
                 type="button"
-                className="w-16 h-12 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition cursor-pointer"
+                className="w-16 h-11 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign up with Facebook"
               >
                 <svg className="w-5 h-5 fill-[#1877F2]" viewBox="0 0 24 24">
@@ -165,19 +274,20 @@ export default function Register({ onSwitchToLogin }) {
             <div className="mt-5 text-center text-xs text-[#8c8c9a]">
               Already have an account?{' '}
               <button
+                type="button"
                 onClick={onSwitchToLogin}
                 className="font-bold text-[#8c5c68] hover:underline cursor-pointer"
               >
-                Sign in
+                Sign in instead
               </button>
             </div>
           </div>
         </div>
 
-        {/* Right Side - Artwork & Illustration Section */}
+        {/* Right Side - Idealink Style 2D Animated Artwork */}
         <div className="hidden md:flex w-1/2 rounded-[24px] relative overflow-hidden bg-gradient-to-b from-[#e3d0d8] via-[#a285a4] to-[#36253c] p-8 flex-col justify-end min-h-[480px] shadow-inner select-none">
-
-          {/* Vector Landscape Illustration */}
+          
+          {/* Animated 2D Vector Landscape */}
           <div className="absolute inset-0 pointer-events-none">
             <svg
               className="w-full h-full object-cover"
@@ -226,67 +336,47 @@ export default function Register({ onSwitchToLogin }) {
               </defs>
 
               <rect width="500" height="600" fill="url(#skyGradReg)" />
-              <circle cx="120" cy="200" r="100" fill="url(#sunGlowReg)" />
-              <circle cx="120" cy="200" r="42" fill="#fffef7" />
 
-              <path
-                d="M 0 380 Q 150 280 300 350 T 500 300 L 500 600 L 0 600 Z"
-                fill="url(#mountainFarReg)"
-                opacity="0.85"
-              />
+              <g className="animate-pulse duration-1000">
+                <circle cx="120" cy="200" r="100" fill="url(#sunGlowReg)" />
+                <circle cx="120" cy="200" r="42" fill="#fffef7" />
+              </g>
 
+              <g fill="#ffffff" opacity="0.35" className="animate-pulse">
+                <path d="M 60 110 Q 75 90 95 100 Q 115 85 135 100 Q 150 110 140 125 L 50 125 Z" />
+                <path d="M 320 80 Q 335 65 355 75 Q 370 60 390 75 Q 405 85 395 100 L 310 100 Z" />
+              </g>
+
+              <path d="M 0 380 Q 150 280 300 350 T 500 300 L 500 600 L 0 600 Z" fill="url(#mountainFarReg)" opacity="0.85" />
               <g transform="translate(330, 240)">
                 <circle cx="25" cy="25" r="25" fill="url(#stripesReg)" />
                 <path d="M 0 25 A 25 25 0 0 1 50 25 Z" fill="#25162b" />
               </g>
 
-              <path
-                d="M 120 420 Q 280 310 440 370 Q 480 385 500 400 L 500 600 L 120 600 Z"
-                fill="url(#mountainMidReg)"
-              />
-
-              <path
-                d="M 180 350 C 260 300 380 290 500 310 L 500 460 C 420 440 320 400 240 460 C 200 490 180 540 180 600 L 500 600 L 500 310 Z"
-                fill="url(#cliffWallReg)"
-              />
-
-              <path
-                d="M 180 350 C 260 300 380 290 500 310 L 500 430 C 400 410 320 380 240 450 C 210 475 190 510 180 550 Z"
-                fill="url(#cliffSurfaceReg)"
-              />
-
-              <path
-                d="M 240 450 C 320 380 400 410 500 430 L 500 470 C 410 450 330 420 250 480 Z"
-                fill="#241429"
-              />
+              <path d="M 120 420 Q 280 310 440 370 Q 480 385 500 400 L 500 600 L 120 600 Z" fill="url(#mountainMidReg)" />
+              <path d="M 180 350 C 260 300 380 290 500 310 L 500 460 C 420 440 320 400 240 460 C 200 490 180 540 180 600 L 500 600 L 500 310 Z" fill="url(#cliffWallReg)" />
+              <path d="M 180 350 C 260 300 380 290 500 310 L 500 430 C 400 410 320 380 240 450 C 210 475 190 510 180 550 Z" fill="url(#cliffSurfaceReg)" />
+              <path d="M 240 450 C 320 380 400 410 500 430 L 500 470 C 410 450 330 420 250 480 Z" fill="#241429" />
 
               <g stroke="#241429" strokeWidth="2.5" strokeLinecap="round" fill="none">
                 <line x1="260" y1="420" x2="260" y2="470" />
                 <line x1="260" y1="430" x2="250" y2="425" />
                 <line x1="260" y1="440" x2="270" y2="435" />
-                <line x1="260" y1="450" x2="248" y2="445" />
 
                 <line x1="290" y1="410" x2="290" y2="475" />
                 <line x1="290" y1="420" x2="280" y2="415" />
                 <line x1="290" y1="430" x2="302" y2="425" />
-                <line x1="290" y1="445" x2="278" y2="438" />
-                <line x1="290" y1="455" x2="304" y2="448" />
 
                 <line x1="330" y1="425" x2="330" y2="480" />
                 <line x1="330" y1="435" x2="322" y2="430" />
                 <line x1="330" y1="445" x2="340" y2="440" />
-
-                <line x1="370" y1="435" x2="370" y2="495" />
-                <line x1="370" y1="445" x2="360" y2="440" />
-                <line x1="370" y1="458" x2="382" y2="452" />
-              </g>
-
-              <g stroke="#2c1a32" strokeWidth="2" strokeLinecap="round">
-                <line x1="470" y1="280" x2="470" y2="310" />
-                <path d="M 470 290 Q 480 280 485 275" fill="none" />
-                <path d="M 470 295 Q 460 285 455 280" fill="none" />
               </g>
             </svg>
+          </div>
+
+          <div className="absolute top-6 left-6 z-20 bg-white/20 backdrop-blur-md border border-white/30 rounded-2xl px-4 py-2 text-white flex items-center gap-2 shadow-lg animate-bounce">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
+            <span className="text-xs font-semibold tracking-wide">2D Animated Auth</span>
           </div>
 
           {/* Slide Text Content & Pagination Controls */}
@@ -295,6 +385,7 @@ export default function Register({ onSwitchToLogin }) {
               {slides[currentSlide]}
             </p>
 
+            {/* Pagination Controls */}
             <div className="flex items-center gap-3">
               <button
                 type="button"
