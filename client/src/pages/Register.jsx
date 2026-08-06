@@ -48,7 +48,7 @@ export default function Register({ onSwitchToLogin }) {
 
       {/* Main Container Card */}
       <div className="w-full max-w-4xl bg-[#f6f6f9] rounded-[32px] shadow-2xl p-3 md:p-4 border border-white/20 flex flex-col md:flex-row relative z-10 overflow-hidden min-h-[540px]">
-        
+
         {/* Left Side - Form Section */}
         <div className="w-full md:w-1/2 p-6 md:p-10 flex flex-col justify-between">
           <div>
@@ -176,7 +176,7 @@ export default function Register({ onSwitchToLogin }) {
 
         {/* Right Side - Artwork & Illustration Section */}
         <div className="hidden md:flex w-1/2 rounded-[24px] relative overflow-hidden bg-gradient-to-b from-[#e3d0d8] via-[#a285a4] to-[#36253c] p-8 flex-col justify-end min-h-[480px] shadow-inner select-none">
-          
+
           {/* Vector Landscape Illustration */}
           <div className="absolute inset-0 pointer-events-none">
             <svg
@@ -319,4 +319,3 @@ export default function Register({ onSwitchToLogin }) {
     </div>
   );
 }
-
