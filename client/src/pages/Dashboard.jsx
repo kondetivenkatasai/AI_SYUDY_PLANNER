@@ -73,9 +73,9 @@ export default function Dashboard({ setActiveTab }) {
     <div className="space-y-6 animate-fade-in font-sans">
 
       {/* Top Banner Greeting */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-[#212433] p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs">
         <div>
-          <div className="flex items-center gap-2 text-violet-600 dark:text-violet-400 font-semibold text-xs mb-1">
+          <div className="flex items-center gap-2 text-violet-600 dark:text-[#da8cff] font-semibold text-xs mb-1">
             <Sparkles className="w-4 h-4" />
             <span>AI Learning Dashboard</span>
           </div>
@@ -89,114 +89,118 @@ export default function Dashboard({ setActiveTab }) {
 
         <button
           onClick={() => setActiveTab('study-planner')}
-          className="self-start sm:self-center px-5 py-2.5 rounded-xl font-bold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs shadow-md shadow-violet-500/20 transition flex items-center gap-2 cursor-pointer"
+          className="self-start sm:self-center px-5 py-2.5 rounded-xl font-bold bg-gradient-to-r from-[#da8cff] to-[#9a55ff] text-white text-xs shadow-md shadow-purple-500/20 transition flex items-center gap-2 cursor-pointer hover:opacity-95"
         >
           <span>Generate New Plan</span>
           <ArrowUpRight className="w-4 h-4" />
         </button>
       </div>
 
-      {/* KPI Cards Row (Matching Image 1 top 4 stat cards) */}
+      {/* KPI Cards Row (Matching vibrant gradients from user's image in dark mode) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Subjects */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between hover:shadow-md transition">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-purple-100/80 dark:bg-purple-500/20 text-purple-600 dark:text-purple-300 flex items-center justify-center flex-shrink-0">
+        {/* Card 1: Coral / Pink Gradient (Matching "Weekly Sales" in Image) */}
+        <div className="bg-white dark:bg-gradient-to-r dark:from-[#ffbf96] dark:to-[#fe7096] p-5 rounded-2xl border border-slate-200/80 dark:border-none shadow-sm flex items-center justify-between transition relative overflow-hidden text-slate-900 dark:text-white">
+          <div className="flex items-center gap-4 relative z-10">
+            <div className="w-12 h-12 rounded-2xl bg-purple-100/80 dark:bg-white/20 text-purple-600 dark:text-white flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
               <BookOpen className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              <div className="text-2xl font-extrabold">
                 {metrics.totalSubjects || 0}
               </div>
-              <div className="text-xs font-semibold text-slate-400 dark:text-slate-400">Total Subjects</div>
+              <div className="text-xs font-semibold text-slate-400 dark:text-white/80">Total Subjects</div>
             </div>
           </div>
-          <MoreHorizontal className="w-5 h-5 text-slate-300 dark:text-slate-600 cursor-pointer" />
+          <MoreHorizontal className="w-5 h-5 text-slate-300 dark:text-white/80 cursor-pointer relative z-10" />
         </div>
 
-        {/* Card 2: Topic Mastery Rate */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between hover:shadow-md transition">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-teal-100/80 dark:bg-teal-500/20 text-teal-600 dark:text-teal-300 flex items-center justify-center flex-shrink-0">
+        {/* Card 2: Sky Blue Gradient (Matching "Weekly Orders" in Image) */}
+        <div className="bg-white dark:bg-gradient-to-r dark:from-[#90caf9] dark:to-[#047fff] p-5 rounded-2xl border border-slate-200/80 dark:border-none shadow-sm flex items-center justify-between transition relative overflow-hidden text-slate-900 dark:text-white">
+          <div className="flex items-center gap-4 relative z-10">
+            <div className="w-12 h-12 rounded-2xl bg-teal-100/80 dark:bg-white/20 text-teal-600 dark:text-white flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              <div className="text-2xl font-extrabold">
                 {metrics.topicCompletionRate || 0}%
               </div>
-              <div className="text-xs font-semibold text-slate-400 dark:text-slate-400">Topic Mastery</div>
+              <div className="text-xs font-semibold text-slate-400 dark:text-white/80">Topic Mastery</div>
             </div>
           </div>
-          <MoreHorizontal className="w-5 h-5 text-slate-300 dark:text-slate-600 cursor-pointer" />
+          <MoreHorizontal className="w-5 h-5 text-slate-300 dark:text-white/80 cursor-pointer relative z-10" />
         </div>
 
-        {/* Card 3: Avg Study Hours */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between hover:shadow-md transition">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-amber-100/80 dark:bg-amber-500/20 text-amber-600 dark:text-amber-300 flex items-center justify-center flex-shrink-0">
+        {/* Card 3: Mint/Teal Gradient (Matching "Visitors Online" in Image) */}
+        <div className="bg-white dark:bg-gradient-to-r dark:from-[#84d9d2] dark:to-[#07cdae] p-5 rounded-2xl border border-slate-200/80 dark:border-none shadow-sm flex items-center justify-between transition relative overflow-hidden text-slate-900 dark:text-white">
+          <div className="flex items-center gap-4 relative z-10">
+            <div className="w-12 h-12 rounded-2xl bg-amber-100/80 dark:bg-white/20 text-amber-600 dark:text-white flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
               <Clock className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              <div className="text-2xl font-extrabold">
                 {metrics.totalStudyHours || 0} hrs
               </div>
-              <div className="text-xs font-semibold text-slate-400 dark:text-slate-400">Study Logged</div>
+              <div className="text-xs font-semibold text-slate-400 dark:text-white/80">Study Logged</div>
             </div>
           </div>
-          <MoreHorizontal className="w-5 h-5 text-slate-300 dark:text-slate-600 cursor-pointer" />
+          <MoreHorizontal className="w-5 h-5 text-slate-300 dark:text-white/80 cursor-pointer relative z-10" />
         </div>
 
-        {/* Card 4: Quiz Accuracy */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex items-center justify-between hover:shadow-md transition">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-rose-100/80 dark:bg-rose-500/20 text-rose-600 dark:text-rose-300 flex items-center justify-center flex-shrink-0">
+        {/* Card 4: Purple Gradient (Matching Sidebar Button Gradient in Image) */}
+        <div className="bg-white dark:bg-gradient-to-r dark:from-[#da8cff] dark:to-[#9a55ff] p-5 rounded-2xl border border-slate-200/80 dark:border-none shadow-sm flex items-center justify-between transition relative overflow-hidden text-slate-900 dark:text-white">
+          <div className="flex items-center gap-4 relative z-10">
+            <div className="w-12 h-12 rounded-2xl bg-rose-100/80 dark:bg-white/20 text-rose-600 dark:text-white flex items-center justify-center flex-shrink-0 backdrop-blur-sm">
               <Award className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              <div className="text-2xl font-extrabold">
                 {metrics.averageQuizScore || 0}%
               </div>
-              <div className="text-xs font-semibold text-slate-400 dark:text-slate-400">Quiz Accuracy</div>
+              <div className="text-xs font-semibold text-slate-400 dark:text-white/80">Quiz Accuracy</div>
             </div>
           </div>
-          <MoreHorizontal className="w-5 h-5 text-slate-300 dark:text-slate-600 cursor-pointer" />
+          <MoreHorizontal className="w-5 h-5 text-slate-300 dark:text-white/80 cursor-pointer relative z-10" />
         </div>
       </div>
 
-      {/* Middle Grid Section (Matching Image 1 center 2 cards: Bar chart trend + Donut chart) */}
+      {/* Middle Grid Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Middle Left: Progress Trend Bar Chart Card (Matching "Outpatients vs Inpatients Trend" card in Image 1) */}
-        <div className="lg:col-span-2 bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+        {/* Middle Left: Progress Trend Bar Chart Card (Matching "Visit And Sales Statistics" card in user's image) */}
+        <div className="lg:col-span-2 bg-white dark:bg-[#212433] p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
                 <h3 className="font-bold text-base text-slate-900 dark:text-white">Study Sessions vs. Completion Trend</h3>
                 <p className="text-xs text-slate-400 mt-0.5">Overview of completed and pending study sessions</p>
               </div>
-              <span className="text-xs text-slate-400 font-semibold cursor-pointer hover:text-slate-600">Show by months ▾</span>
+              <span className="text-xs text-slate-400 font-semibold cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">Show by months ▾</span>
             </div>
 
-            {/* Custom Bar Chart Graphic matching Image 1 */}
+            {/* Custom Bar Chart Graphic matching Image colors */}
             <div className="relative py-4">
-              <div className="flex items-end justify-between h-44 px-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-end justify-between h-44 px-4 border-b border-slate-100 dark:border-slate-800/80">
                 {[
-                  { month: 'Oct 2025', teal: 35, purple: 65 },
-                  { month: 'Nov 2025', teal: 50, purple: 75 },
-                  { month: 'Dec 2025', teal: 30, purple: 90 },
-                  { month: 'Jan 2026', teal: 40, purple: 60 },
-                  { month: 'Feb 2026', teal: 45, purple: 70 },
-                  { month: 'Mar 2026', teal: 35, purple: 85 },
+                  { month: 'Oct 2025', teal: 35, purple: 65, coral: 45 },
+                  { month: 'Nov 2025', teal: 50, purple: 75, coral: 30 },
+                  { month: 'Dec 2025', teal: 30, purple: 90, coral: 60 },
+                  { month: 'Jan 2026', teal: 40, purple: 60, coral: 50 },
+                  { month: 'Feb 2026', teal: 45, purple: 70, coral: 35 },
+                  { month: 'Mar 2026', teal: 35, purple: 85, coral: 55 },
                 ].map((item, idx) => (
                   <div key={idx} className="flex flex-col items-center gap-2 group">
                     <div className="flex items-end gap-1.5 h-36">
                       <div
+                        style={{ height: `${item.coral}%` }}
+                        className="w-2.5 bg-[#fe7096] rounded-t-sm transition-all group-hover:opacity-80"
+                      />
+                      <div
                         style={{ height: `${item.teal}%` }}
-                        className="w-3 bg-teal-400 rounded-t-sm transition-all group-hover:opacity-80"
+                        className="w-2.5 bg-[#047fff] rounded-t-sm transition-all group-hover:opacity-80"
                       />
                       <div
                         style={{ height: `${item.purple}%` }}
-                        className="w-3 bg-violet-600 rounded-t-sm transition-all group-hover:opacity-80"
+                        className="w-2.5 bg-[#da8cff] rounded-t-sm transition-all group-hover:opacity-80"
                       />
                     </div>
                     <span className="text-[10px] font-semibold text-slate-400">{item.month}</span>
@@ -204,16 +208,16 @@ export default function Dashboard({ setActiveTab }) {
                 ))}
               </div>
 
-              {/* Donut Badge Overlay matching Image 1 ("28%" circle overlay) */}
-              <div className="hidden sm:flex absolute right-6 top-8 bg-white dark:bg-slate-800 shadow-lg rounded-2xl p-3 items-center gap-3 border border-slate-100 dark:border-slate-700">
+              {/* Donut Badge Overlay */}
+              <div className="hidden sm:flex absolute right-6 top-8 bg-white dark:bg-[#1c1e2b] shadow-lg rounded-2xl p-3 items-center gap-3 border border-slate-100 dark:border-slate-700/50">
                 <div className="relative w-12 h-12 flex items-center justify-center">
                   <svg className="w-12 h-12 transform -rotate-90">
-                    <circle cx="24" cy="24" r="18" stroke="#f1f5f9" strokeWidth="4" fill="none" />
+                    <circle cx="24" cy="24" r="18" stroke="#2a2d3d" strokeWidth="4" fill="none" />
                     <circle
                       cx="24"
                       cy="24"
                       r="18"
-                      stroke="#7c3aed"
+                      stroke="#da8cff"
                       strokeWidth="4"
                       strokeDasharray="113"
                       strokeDashoffset={113 - (113 * (metrics.topicCompletionRate || 28)) / 100}
@@ -221,7 +225,7 @@ export default function Dashboard({ setActiveTab }) {
                       fill="none"
                     />
                   </svg>
-                  <span className="absolute text-[10px] font-extrabold text-slate-800 dark:text-slate-100">
+                  <span className="absolute text-[10px] font-extrabold text-slate-800 dark:text-white">
                     {metrics.topicCompletionRate || 28}%
                   </span>
                 </div>
@@ -232,36 +236,40 @@ export default function Dashboard({ setActiveTab }) {
               </div>
             </div>
 
-            {/* Legend */}
-            <div className="flex items-center gap-6 mt-4 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-500">
+            {/* Legend matching user image color dots */}
+            <div className="flex items-center gap-6 mt-4 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-xs font-semibold text-slate-500 dark:text-slate-400">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-violet-600" />
-                <span>Completed Sessions</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#da8cff]" />
+                <span>Completed</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-400" />
-                <span>Pending Sessions</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#fe7096]" />
+                <span>Revision</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#047fff]" />
+                <span>Pending</span>
               </div>
             </div>
           </div>
 
           {/* Today's AI Schedule List */}
-          <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800">
+          <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800/80">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-violet-600" />
+                <Calendar className="w-4 h-4 text-[#da8cff]" />
                 <h4 className="font-bold text-sm text-slate-900 dark:text-white">Today's Scheduled Sessions</h4>
               </div>
               <button
                 onClick={() => setActiveTab('study-planner')}
-                className="text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline"
+                className="text-xs font-bold text-violet-600 dark:text-[#da8cff] hover:underline"
               >
                 View Full Plan →
               </button>
             </div>
 
             {upcomingSessions.length === 0 ? (
-              <div className="text-center py-6 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="text-center py-6 border border-dashed border-slate-200 dark:border-slate-800/80 rounded-xl p-4">
                 <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">No revision sessions scheduled for today yet.</p>
               </div>
             ) : (
@@ -273,8 +281,8 @@ export default function Dashboard({ setActiveTab }) {
                       key={session.id}
                       className={`p-3 rounded-xl border transition flex items-center justify-between gap-3 ${
                         isDone
-                          ? 'bg-slate-50 dark:bg-slate-800/40 border-slate-100 dark:border-slate-800 opacity-75'
-                          : 'bg-white dark:bg-slate-800/80 border-slate-200/70 dark:border-slate-700 hover:border-violet-300'
+                          ? 'bg-slate-50 dark:bg-[#1c1e2b]/50 border-slate-100 dark:border-slate-800 opacity-75'
+                          : 'bg-white dark:bg-[#1c1e2b] border-slate-200/70 dark:border-slate-700/50 hover:border-[#da8cff]/50'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -283,7 +291,7 @@ export default function Dashboard({ setActiveTab }) {
                           className={`w-5 h-5 rounded-full border flex items-center justify-center transition cursor-pointer ${
                             isDone
                               ? 'bg-emerald-500 border-emerald-500 text-white'
-                              : 'border-slate-300 dark:border-slate-600 hover:border-violet-600'
+                              : 'border-slate-300 dark:border-slate-600 hover:border-[#da8cff]'
                           }`}
                         >
                           {isDone && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -310,39 +318,50 @@ export default function Dashboard({ setActiveTab }) {
           </div>
         </div>
 
-        {/* Middle Right: Subject Distribution Donut Chart Card (Matching "Patients by Gender" in Image 1) */}
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+        {/* Middle Right: Subject Distribution Donut Chart Card (Matching "Traffic Sources" in user's image) */}
+        <div className="bg-white dark:bg-[#212433] p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-6">
-              <h3 className="font-bold text-base text-slate-900 dark:text-white">Subjects Breakdown</h3>
+              <h3 className="font-bold text-base text-slate-900 dark:text-white">Traffic / Study Sources</h3>
               <MoreHorizontal className="w-5 h-5 text-slate-300 cursor-pointer" />
             </div>
 
-            {/* Donut Graph Visual matching Image 1 */}
+            {/* Donut Graph Visual matching "Traffic Sources" from user's image */}
             <div className="flex flex-col items-center justify-center my-6">
               <div className="relative w-44 h-44 flex items-center justify-center">
                 <svg className="w-44 h-44 transform -rotate-90">
-                  <circle cx="88" cy="88" r="64" stroke="#f1f5f9" strokeWidth="16" fill="none" />
+                  <circle cx="88" cy="88" r="64" stroke="#2a2d3d" strokeWidth="20" fill="none" />
                   <circle
                     cx="88"
                     cy="88"
                     r="64"
-                    stroke="#7c3aed"
-                    strokeWidth="16"
+                    stroke="#fe7096"
+                    strokeWidth="20"
                     strokeDasharray="402"
                     strokeDashoffset="120"
-                    strokeLinecap="round"
+                    strokeLinecap="butt"
                     fill="none"
                   />
                   <circle
                     cx="88"
                     cy="88"
                     r="64"
-                    stroke="#f97316"
-                    strokeWidth="16"
+                    stroke="#047fff"
+                    strokeWidth="20"
                     strokeDasharray="402"
-                    strokeDashoffset="280"
-                    strokeLinecap="round"
+                    strokeDashoffset="260"
+                    strokeLinecap="butt"
+                    fill="none"
+                  />
+                  <circle
+                    cx="88"
+                    cy="88"
+                    r="64"
+                    stroke="#84d9d2"
+                    strokeWidth="20"
+                    strokeDasharray="402"
+                    strokeDashoffset="340"
+                    strokeLinecap="butt"
                     fill="none"
                   />
                 </svg>
@@ -350,61 +369,72 @@ export default function Dashboard({ setActiveTab }) {
                   <div className="text-2xl font-extrabold text-slate-900 dark:text-white">
                     {metrics.totalSubjects || 1}
                   </div>
-                  <div className="text-[10px] font-semibold text-slate-400">Active Subjects</div>
+                  <div className="text-[10px] font-semibold text-slate-400">Active Modules</div>
                 </div>
               </div>
             </div>
 
-            {/* Legend list matching Image 1 */}
-            <div className="flex items-center justify-center gap-6 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-violet-600" />
-                <span>Major Focus</span>
+            {/* Legend list matching user image */}
+            <div className="space-y-2 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#047fff]" />
+                  <span>Search Engines</span>
+                </div>
+                <span className="text-slate-400">30%</span>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
-                <span>Revision</span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#84d9d2]" />
+                  <span>Direct Practice</span>
+                </div>
+                <span className="text-slate-400">30%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#fe7096]" />
+                  <span>AI Tutor Sessions</span>
+                </div>
+                <span className="text-slate-400">40%</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Grid Section (Matching Image 1 bottom 3 cards) */}
+      {/* Bottom Grid Section */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-        {/* Bottom Card 1: Time Logged Wavy Chart (Matching "Time Admitted" in Image 1) */}
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+        {/* Bottom Card 1: Time Logged Wavy Chart */}
+        <div className="bg-white dark:bg-[#212433] p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-sm text-slate-900 dark:text-white">Study Logged Hours</h3>
               <span className="text-xs text-slate-400 font-semibold cursor-pointer">Today ▾</span>
             </div>
 
-            {/* Smooth Wavy Line Chart SVG matching Image 1 */}
             <div className="relative py-4">
               <svg className="w-full h-28 overflow-visible" viewBox="0 0 300 100">
                 <defs>
-                  <linearGradient id="orangeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ff7849" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#ff7849" stopOpacity="0" />
+                  <linearGradient id="purpleGradDark" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#da8cff" stopOpacity="0.3" />
+                    <stop offset="100%" stopColor="#da8cff" stopOpacity="0" />
                   </linearGradient>
                 </defs>
                 <path
                   d="M 0 70 Q 50 40 100 65 T 200 40 T 300 60 L 300 100 L 0 100 Z"
-                  fill="url(#orangeGrad)"
+                  fill="url(#purpleGradDark)"
                 />
                 <path
                   d="M 0 70 Q 50 40 100 65 T 200 40 T 300 60"
                   fill="none"
-                  stroke="#ff7849"
+                  stroke="#da8cff"
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
-                {/* Active Tooltip Badge matching Image 1 ("115" tooltip) */}
-                <circle cx="100" cy="65" r="4" fill="#ff7849" />
+                <circle cx="100" cy="65" r="4" fill="#da8cff" />
                 <g transform="translate(85, 30)">
-                  <rect x="0" y="0" width="30" height="20" rx="6" fill="#1e1e24" />
+                  <rect x="0" y="0" width="30" height="20" rx="6" fill="#191c24" />
                   <text x="15" y="14" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="bold">
                     {metrics.totalStudyHours || 12}h
                   </text>
@@ -413,17 +443,17 @@ export default function Dashboard({ setActiveTab }) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/80">
             <span>07 am</span>
-            <span className="text-orange-500 font-bold">09 am</span>
+            <span className="text-[#da8cff] font-bold">09 am</span>
             <span>10 am</span>
             <span>11 am</span>
             <span>12 pm</span>
           </div>
         </div>
 
-        {/* Bottom Card 2: AI Strategy & Division Breakdown (Matching "Patients By Division" in Image 1) */}
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+        {/* Bottom Card 2: AI Strategy */}
+        <div className="bg-white dark:bg-[#212433] p-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <h3 className="font-bold text-sm text-slate-900 dark:text-white">AI Adaptive Strategy</h3>
@@ -436,9 +466,9 @@ export default function Dashboard({ setActiveTab }) {
                 'Generate flashcards for quick morning sessions.',
                 'Take a mock quiz to test retention.'
               ]).slice(0, 3).map((rec, idx) => (
-                <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-[#1c1e2b] text-xs">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-violet-500/20 text-violet-600 flex items-center justify-center font-bold text-xs">
+                    <div className="w-7 h-7 rounded-lg bg-violet-100 dark:bg-[#da8cff]/20 text-violet-600 dark:text-[#da8cff] flex items-center justify-center font-bold text-xs">
                       {idx + 1}
                     </div>
                     <span className="font-semibold text-slate-700 dark:text-slate-300 truncate max-w-[160px]">{rec}</span>
@@ -450,24 +480,23 @@ export default function Dashboard({ setActiveTab }) {
           </div>
         </div>
 
-        {/* Bottom Card 3: Solid Purple Highlight Card (Matching Bottom Right Purple Card in Image 1) */}
-        <div className="bg-gradient-to-br from-violet-600 via-indigo-600 to-purple-700 text-white p-6 rounded-2xl shadow-lg shadow-violet-500/20 flex flex-col justify-between relative overflow-hidden">
+        {/* Bottom Card 3: Solid Purple Highlight Card */}
+        <div className="bg-gradient-to-br from-[#da8cff] via-[#b66dff] to-[#8637e6] text-white p-6 rounded-2xl shadow-lg shadow-purple-500/20 flex flex-col justify-between relative overflow-hidden">
           <div>
             <div className="text-3xl font-black tracking-tight">
               {metrics.currentStreakDays || 0} Days
             </div>
-            <div className="text-xs font-semibold text-purple-200 mt-1">
+            <div className="text-xs font-semibold text-purple-100 mt-1">
               Active Daily Streak
             </div>
           </div>
 
-          {/* Glowing Wavy Line at Bottom matching Image 1 purple card */}
           <div className="relative pt-6">
             <svg className="w-full h-16 overflow-visible" viewBox="0 0 200 60">
               <path
                 d="M 0 45 Q 30 20 60 40 T 120 30 T 170 15 T 200 35"
                 fill="none"
-                stroke="rgba(255,255,255,0.7)"
+                stroke="rgba(255,255,255,0.85)"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
@@ -479,7 +508,7 @@ export default function Dashboard({ setActiveTab }) {
               </g>
             </svg>
 
-            <div className="flex items-center justify-between text-[10px] font-semibold text-purple-200 mt-2">
+            <div className="flex items-center justify-between text-[10px] font-semibold text-purple-100 mt-2">
               <span>W1</span>
               <span>W2</span>
               <span>W3</span>
