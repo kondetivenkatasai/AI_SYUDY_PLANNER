@@ -1,13 +1,29 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Sparkles, Mail, Lock, ArrowRight, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function Login({ onSwitchToRegister }) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const slides = [
+    "Finally, all your work in one place...",
+    "Track your study goals & AI schedules effortlessly...",
+    "Boost your grades with smart personalized assistance..."
+  ];
+
+  const handleNextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
+  };
+
+  const handlePrevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,78 +40,314 @@ export default function Login({ onSwitchToRegister }) {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-950 relative overflow-hidden">
-      {/* Glow Effects */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-4 md:p-8 bg-gradient-to-br from-[#724d57] via-[#8c5c68] to-[#52333b] relative overflow-hidden font-sans">
+      {/* Background Soft Glows */}
+      <div className="absolute top-10 left-10 w-96 h-96 bg-[#a87481]/20 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-10 right-10 w-96 h-96 bg-[#4a2e36]/30 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="w-full max-w-md glass-panel bg-slate-900/80 border border-slate-800 rounded-3xl p-8 shadow-2xl relative z-10">
-        <div className="text-center mb-8">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-indigo-500/30">
-            <Sparkles className="w-7 h-7 text-white" />
+      {/* Main Container Card */}
+      <div className="w-full max-w-4xl bg-[#f6f6f9] rounded-[32px] shadow-2xl p-3 md:p-4 border border-white/20 flex flex-col md:flex-row relative z-10 overflow-hidden min-h-[540px]">
+        
+        {/* Left Side - Form Section */}
+        <div className="w-full md:w-1/2 p-6 md:p-10 flex flex-col justify-between">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-[#1e1e24] tracking-tight mb-1">
+              Hello Again!
+            </h1>
+            <p className="text-xs md:text-sm text-[#7e7e8f] font-medium mb-7">
+              Let's get started with your 30 days trial
+            </p>
+
+            {error && (
+              <div className="mb-5 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center gap-3 text-rose-600 text-xs font-medium">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email"
+                  className="w-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.03)] border border-slate-100 rounded-2xl px-5 py-3.5 text-sm text-[#1e1e24] placeholder-[#a0a0b0] focus:outline-none focus:ring-2 focus:ring-[#8c5c68]/40 transition"
+                />
+              </div>
+
+              <div>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password"
+                    className="w-full bg-white shadow-[0_4px_16px_rgba(0,0,0,0.03)] border border-slate-100 rounded-2xl px-5 py-3.5 pr-12 text-sm text-[#1e1e24] placeholder-[#a0a0b0] focus:outline-none focus:ring-2 focus:ring-[#8c5c68]/40 transition"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#a0a0b0] hover:text-[#5e5f6e] transition"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className="block ml-auto text-[11px] font-semibold text-[#8b8c9c] hover:text-[#5e5f6e] transition mt-2 cursor-pointer"
+                >
+                  Recovery Password
+                </button>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-[#8c5c68] hover:bg-[#784d58] text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-[#8c5c68]/30 active:scale-[0.99] transition text-sm flex items-center justify-center gap-2 disabled:opacity-50 mt-4 cursor-pointer"
+              >
+                {loading ? 'Signing in...' : 'Sign In'}
+              </button>
+            </form>
           </div>
-          <h1 className="text-2xl font-extrabold text-white">Welcome Back</h1>
-          <p className="text-sm text-slate-400 mt-1">Sign in to access your AI Study Assistant</p>
+
+          <div>
+            {/* Social Divider */}
+            <div className="text-center text-xs text-[#a0a0b0] font-medium my-5 relative flex items-center justify-center before:flex-1 before:border-t before:border-slate-200 after:flex-1 after:border-t after:border-slate-200 before:mr-3 after:ml-3">
+              Or continue with
+            </div>
+
+            {/* Social Buttons */}
+            <div className="flex items-center justify-center gap-4">
+              {/* Google Button */}
+              <button
+                type="button"
+                className="w-16 h-12 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition cursor-pointer"
+                title="Sign in with Google"
+              >
+                <svg className="w-5 h-5" viewBox="0 0 24 24">
+                  <path
+                    fill="#EA4335"
+                    d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.9C6.2 7.3 8.9 5 12 5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.3 14.7c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.2C.6 9.2 0 10.5 0 12s.6 2.8 1.6 4.8l3.7-2.1z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.3-6.7-5.3L1.6 16C3.5 19.8 7.4 23 12 23z"
+                  />
+                </svg>
+              </button>
+
+              {/* Apple Button (Elevated Active Style) */}
+              <button
+                type="button"
+                className="w-16 h-12 bg-white rounded-2xl border border-slate-200/60 shadow-md hover:shadow-lg flex items-center justify-center transition cursor-pointer"
+                title="Sign in with Apple"
+              >
+                <svg className="w-5 h-5 fill-slate-900" viewBox="0 0 24 24">
+                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.68-.83 1.14-1.99.98-3.15-.98.04-2.18.66-2.88 1.47-.63.73-1.18 1.91-1.03 3.04 1.1.09 2.25-.53 2.93-1.36z" />
+                </svg>
+              </button>
+
+              {/* Facebook Button */}
+              <button
+                type="button"
+                className="w-16 h-12 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition cursor-pointer"
+                title="Sign in with Facebook"
+              >
+                <svg className="w-5 h-5 fill-[#1877F2]" viewBox="0 0 24 24">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Switch View Link */}
+            <div className="mt-6 text-center text-xs text-[#8c8c9a]">
+              Don't have an account?{' '}
+              <button
+                onClick={onSwitchToRegister}
+                className="font-bold text-[#8c5c68] hover:underline cursor-pointer"
+              >
+                Create one now
+              </button>
+            </div>
+          </div>
         </div>
 
-        {error && (
-          <div className="mb-6 p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center gap-3 text-rose-400 text-sm">
-            <AlertCircle className="w-5 h-5 flex-shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
+        {/* Right Side - Artwork & Illustration Section */}
+        <div className="hidden md:flex w-1/2 rounded-[24px] relative overflow-hidden bg-gradient-to-b from-[#e3d0d8] via-[#a285a4] to-[#36253c] p-8 flex-col justify-end min-h-[480px] shadow-inner select-none">
+          
+          {/* Vector Landscape Illustration */}
+          <div className="absolute inset-0 pointer-events-none">
+            <svg
+              className="w-full h-full object-cover"
+              viewBox="0 0 500 600"
+              preserveAspectRatio="xMidYMid slice"
+            >
+              <defs>
+                {/* Sky Gradient */}
+                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#f5d6ce" />
+                  <stop offset="40%" stopColor="#d5aab9" />
+                  <stop offset="80%" stopColor="#825c84" />
+                  <stop offset="100%" stopColor="#3d2847" />
+                </linearGradient>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-300 mb-2">Email Address</label>
-            <div className="relative">
-              <Mail className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="alex@example.com"
-                className="w-full pl-11 pr-4 py-3 bg-slate-800/60 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                {/* Sun Glow */}
+                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
+                  <stop offset="30%" stopColor="#fff7db" stopOpacity="0.9" />
+                  <stop offset="70%" stopColor="#ffd8b3" stopOpacity="0.4" />
+                  <stop offset="100%" stopColor="#ffd8b3" stopOpacity="0" />
+                </radialGradient>
+
+                {/* Mountain Gradients */}
+                <linearGradient id="mountainFar" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#8f6385" />
+                  <stop offset="100%" stopColor="#4f334d" />
+                </linearGradient>
+
+                <linearGradient id="mountainMid" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#674465" />
+                  <stop offset="100%" stopColor="#341f33" />
+                </linearGradient>
+
+                {/* Front Cliff Light Surface */}
+                <linearGradient id="cliffSurface" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#e8dce7" />
+                  <stop offset="60%" stopColor="#baa8bb" />
+                  <stop offset="100%" stopColor="#755a79" />
+                </linearGradient>
+
+                {/* Front Cliff Wall */}
+                <linearGradient id="cliffWall" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#311f38" />
+                  <stop offset="100%" stopColor="#1a0f1f" />
+                </linearGradient>
+
+                {/* Pattern for striped circle accent */}
+                <pattern id="stripes" width="10" height="10" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="10" stroke="#25162b" strokeWidth="4" />
+                </pattern>
+              </defs>
+
+              {/* Sky */}
+              <rect width="500" height="600" fill="url(#skyGrad)" />
+
+              {/* Sun */}
+              <circle cx="120" cy="200" r="100" fill="url(#sunGlow)" />
+              <circle cx="120" cy="200" r="42" fill="#fffef7" />
+
+              {/* Background Mountain Peaks */}
+              <path
+                d="M 0 380 Q 150 280 300 350 T 500 300 L 500 600 L 0 600 Z"
+                fill="url(#mountainFar)"
+                opacity="0.85"
               />
+
+              {/* Striped Circle Accent (Right Top Cliff Motif matching Image 1) */}
+              <g transform="translate(330, 240)">
+                <circle cx="25" cy="25" r="25" fill="url(#stripes)" />
+                <path d="M 0 25 A 25 25 0 0 1 50 25 Z" fill="#25162b" />
+              </g>
+
+              {/* Midground Mountain */}
+              <path
+                d="M 120 420 Q 280 310 440 370 Q 480 385 500 400 L 500 600 L 120 600 Z"
+                fill="url(#mountainMid)"
+              />
+
+              {/* Right Snowy Cliff Plateau */}
+              <path
+                d="M 180 350 C 260 300 380 290 500 310 L 500 460 C 420 440 320 400 240 460 C 200 490 180 540 180 600 L 500 600 L 500 310 Z"
+                fill="url(#cliffWall)"
+              />
+
+              {/* Main Ice/Snow Slope Surface */}
+              <path
+                d="M 180 350 C 260 300 380 290 500 310 L 500 430 C 400 410 320 380 240 450 C 210 475 190 510 180 550 Z"
+                fill="url(#cliffSurface)"
+              />
+
+              {/* Dark Cliff Shadow Underside */}
+              <path
+                d="M 240 450 C 320 380 400 410 500 430 L 500 470 C 410 450 330 420 250 480 Z"
+                fill="#241429"
+              />
+
+              {/* Vector Trees Silhouettes along the Snow slope (matching Image 1) */}
+              <g stroke="#241429" strokeWidth="2.5" strokeLinecap="round" fill="none">
+                {/* Tree 1 */}
+                <line x1="260" y1="420" x2="260" y2="470" />
+                <line x1="260" y1="430" x2="250" y2="425" />
+                <line x1="260" y1="440" x2="270" y2="435" />
+                <line x1="260" y1="450" x2="248" y2="445" />
+
+                {/* Tree 2 */}
+                <line x1="290" y1="410" x2="290" y2="475" />
+                <line x1="290" y1="420" x2="280" y2="415" />
+                <line x1="290" y1="430" x2="302" y2="425" />
+                <line x1="290" y1="445" x2="278" y2="438" />
+                <line x1="290" y1="455" x2="304" y2="448" />
+
+                {/* Tree 3 */}
+                <line x1="330" y1="425" x2="330" y2="480" />
+                <line x1="330" y1="435" x2="322" y2="430" />
+                <line x1="330" y1="445" x2="340" y2="440" />
+
+                {/* Tree 4 */}
+                <line x1="370" y1="435" x2="370" y2="495" />
+                <line x1="370" y1="445" x2="360" y2="440" />
+                <line x1="370" y1="458" x2="382" y2="452" />
+              </g>
+
+              {/* Abstract Minimalist Plants on Top Right Cliff */}
+              <g stroke="#2c1a32" strokeWidth="2" strokeLinecap="round">
+                <line x1="470" y1="280" x2="470" y2="310" />
+                <path d="M 470 290 Q 480 280 485 275" fill="none" />
+                <path d="M 470 295 Q 460 285 455 280" fill="none" />
+              </g>
+            </svg>
+          </div>
+
+          {/* Slide Text Content & Pagination Controls */}
+          <div className="relative z-10">
+            <p className="text-white text-base md:text-lg font-semibold tracking-wide drop-shadow-md mb-6 transition-all duration-300">
+              {slides[currentSlide]}
+            </p>
+
+            {/* Pagination Controls */}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handlePrevSlide}
+                className="w-8 h-8 rounded-full border border-white/60 hover:border-white text-white flex items-center justify-center hover:bg-white/20 transition cursor-pointer backdrop-blur-sm"
+                title="Previous slide"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleNextSlide}
+                className="w-8 h-8 rounded-full border border-white/60 hover:border-white text-white flex items-center justify-center hover:bg-white/20 transition cursor-pointer backdrop-blur-sm"
+                title="Next slide"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase text-slate-300 mb-2">Password</label>
-            <div className="relative">
-              <Lock className="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full pl-11 pr-4 py-3 bg-slate-800/60 border border-slate-700/80 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3.5 rounded-xl font-bold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2 group disabled:opacity-50"
-          >
-            {loading ? 'Signing in...' : 'Sign In'}
-            {!loading && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />}
-          </button>
-        </form>
-
-        <div className="mt-8 text-center text-sm text-slate-400">
-          Don't have an account?{' '}
-          <button
-            onClick={onSwitchToRegister}
-            className="font-semibold text-indigo-400 hover:underline"
-          >
-            Create one now
-          </button>
         </div>
       </div>
     </div>
   );
 }
+
