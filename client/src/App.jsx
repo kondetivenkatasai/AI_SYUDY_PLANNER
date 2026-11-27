@@ -14,7 +14,7 @@ import SettingsPage from './pages/SettingsPage';
 import { Sparkles } from 'lucide-react';
 
 export default function App() {
-  const { user, loading, continueAsGuest } = useAuth();
+  const { user, loading } = useAuth();
   const [authView, setAuthView] = useState('login'); // 'login' or 'register'
   const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -24,24 +24,17 @@ export default function App() {
       <div className="min-h-screen bg-slate-950 flex items-center justify-center text-indigo-400">
         <div className="flex items-center gap-3">
           <Sparkles className="w-8 h-8 animate-spin" />
-          <span className="font-extrabold text-xl tracking-tight text-white">Initializing StudyMind AI...</span>
+          <span className="font-extrabold text-xl tracking-tight text-white">Verifying Session...</span>
         </div>
       </div>
     );
   }
 
-  // If user is null, display Login/Register with instant Guest Access / Bypass option
   if (!user) {
     return authView === 'login' ? (
-      <Login 
-        onSwitchToRegister={() => setAuthView('register')} 
-        onContinueAsGuest={continueAsGuest}
-      />
+      <Login onSwitchToRegister={() => setAuthView('register')} />
     ) : (
-      <Register 
-        onSwitchToLogin={() => setAuthView('login')} 
-        onContinueAsGuest={continueAsGuest}
-      />
+      <Register onSwitchToLogin={() => setAuthView('login')} />
     );
   }
 

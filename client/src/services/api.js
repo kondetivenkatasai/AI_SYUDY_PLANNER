@@ -2,8 +2,7 @@ import axios from 'axios';
 
 const getBaseURL = () => {
   const envUrl = import.meta.env.VITE_API_URL;
-  // If no env or pointing to unavailable remote Render service, fallback to /api local proxy
-  if (!envUrl || envUrl.includes('onrender.com')) return '/api';
+  if (!envUrl) return '/api';
   const cleanUrl = envUrl.replace(/\/+$/, '');
   return cleanUrl.endsWith('/api') ? cleanUrl : `${cleanUrl}/api`;
 };
@@ -12,21 +11,32 @@ const API = axios.create({
   baseURL: getBaseURL(),
 });
 
-// Request interceptor to add Bearer token (with fallback demo token so API never blocks)
-API.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token') || 'demo-guest-token';
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-}, (error) => Promise.reject(error));
+// Request interceptor: attach verified JWT Bearer token only when present
+API.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
 
-// Response interceptor for auth expiration without destructive full-page redirects
+// Response interceptor: handle expired/invalid JWT sessions cleanly
 API.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
+    const requestUrl = error.config?.url || '';
+    const isAuthEndpoint =
+      requestUrl.includes('/auth/login') ||
+      requestUrl.includes('/auth/register') ||
+      requestUrl.includes('/auth/google');
+
+    if (error.response && error.response.status === 401 && !isAuthEndpoint) {
       localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.dispatchEvent(new Event('auth:unauthorized'));
     }
     return Promise.reject(error);
   }
@@ -35,6 +45,7 @@ API.interceptors.response.use(
 export const authAPI = {
   login: (data) => API.post('/auth/login', data),
   register: (data) => API.post('/auth/register', data),
+  googleLogin: (credential) => API.post('/auth/google', { credential }),
   getMe: () => API.get('/auth/me'),
 };
 

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import { Eye, EyeOff, AlertCircle, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
-export default function Login({ onSwitchToRegister, onContinueAsGuest }) {
+export default function Login({ onSwitchToRegister }) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -242,63 +243,17 @@ export default function Login({ onSwitchToRegister, onContinueAsGuest }) {
                   </>
                 )}
               </button>
-
-              {/* Instant Guest / Skip Auth Bypass Button */}
-              <button
-                type="button"
-                onClick={onContinueAsGuest || (() => login({ email: 'student@studymind.ai', password: 'password123' }))}
-                className="w-full mt-2.5 py-3 rounded-2xl border-2 border-[#8c5c68]/30 hover:border-[#8c5c68] bg-white hover:bg-slate-50 text-[#6d4551] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-xs active:scale-[0.99]"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#8c5c68]" />
-                <span>⚡ Continue as Guest (Skip Authentication)</span>
-              </button>
             </form>
           </div>
 
           <div>
             {/* Social Divider */}
             <div className="text-center text-xs text-[#a0a0b0] font-medium my-4 relative flex items-center justify-center before:flex-1 before:border-t before:border-slate-200 after:flex-1 after:border-t after:border-slate-200 before:mr-3 after:ml-3">
-              Or continue with
+              Or continue with Gmail
             </div>
 
-            {/* Social Buttons */}
-            <div className="flex items-center justify-center gap-4">
-              <button
-                type="button"
-                onClick={onContinueAsGuest || (() => login({ email: 'student@studymind.ai', password: 'password123' }))}
-                className="w-16 h-11 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition hover:scale-105 cursor-pointer"
-                title="Sign in with Google"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 24 24">
-                  <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.9C6.2 7.3 8.9 5 12 5z" />
-                  <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.8z" />
-                  <path fill="#FBBC05" d="M5.3 14.7c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.2C.6 9.2 0 10.5 0 12s.6 2.8 1.6 4.8l3.7-2.1z" />
-                  <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.3-6.7-5.3L1.6 16C3.5 19.8 7.4 23 12 23z" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                onClick={onContinueAsGuest || (() => login({ email: 'student@studymind.ai', password: 'password123' }))}
-                className="w-16 h-11 bg-white rounded-2xl border border-slate-200/60 shadow-md hover:shadow-lg flex items-center justify-center transition hover:scale-105 cursor-pointer"
-                title="Sign in with Apple"
-              >
-                <svg className="w-5 h-5 fill-slate-900" viewBox="0 0 24 24">
-                  <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.68-.83 1.14-1.99.98-3.15-.98.04-2.18.66-2.88 1.47-.63.73-1.18 1.91-1.03 3.04 1.1.09 2.25-.53 2.93-1.36z" />
-                </svg>
-              </button>
-
-              <button
-                type="button"
-                onClick={onContinueAsGuest || (() => login({ email: 'student@studymind.ai', password: 'password123' }))}
-                className="w-16 h-11 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition hover:scale-105 cursor-pointer"
-                title="Sign in with Facebook"
-              >
-                <svg className="w-5 h-5 fill-[#1877F2]" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-              </button>
-            </div>
+            {/* Verified Google / Gmail OAuth Button */}
+            <GoogleSignInButton label="Sign in with Gmail" onError={(msg) => setError(msg)} />
 
             {/* Switch View Link */}
             <div className="mt-5 text-center text-xs text-[#8c8c9a]">
