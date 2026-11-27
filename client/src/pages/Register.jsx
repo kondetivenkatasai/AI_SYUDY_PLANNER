@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, AlertCircle, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
-export default function Register({ onSwitchToLogin }) {
+export default function Register({ onSwitchToLogin, onContinueAsGuest }) {
   const { register } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -135,6 +135,7 @@ export default function Register({ onSwitchToLogin }) {
 
                   {/* HANDS (2D Cover Eyes Animation) */}
                   <g className="transition-all duration-300 ease-out" style={{
+                    transformOrigin: '50px 58px',
                     transform: isHandsCovering 
                       ? 'translateY(-16px)' 
                       : isHandsPeeking 
@@ -225,6 +226,16 @@ export default function Register({ onSwitchToLogin }) {
                   </>
                 )}
               </button>
+
+              {/* Instant Guest / Skip Auth Bypass Button */}
+              <button
+                type="button"
+                onClick={onContinueAsGuest}
+                className="w-full mt-2.5 py-3 rounded-2xl border-2 border-[#8c5c68]/30 hover:border-[#8c5c68] bg-white hover:bg-slate-50 text-[#6d4551] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-xs active:scale-[0.99]"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#8c5c68]" />
+                <span>⚡ Continue as Guest (Skip Authentication)</span>
+              </button>
             </form>
           </div>
 
@@ -238,6 +249,7 @@ export default function Register({ onSwitchToLogin }) {
             <div className="flex items-center justify-center gap-4">
               <button
                 type="button"
+                onClick={onContinueAsGuest}
                 className="w-16 h-11 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign up with Google"
               >
@@ -251,6 +263,7 @@ export default function Register({ onSwitchToLogin }) {
 
               <button
                 type="button"
+                onClick={onContinueAsGuest}
                 className="w-16 h-11 bg-white rounded-2xl border border-slate-200/60 shadow-md hover:shadow-lg flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign up with Apple"
               >
@@ -261,6 +274,7 @@ export default function Register({ onSwitchToLogin }) {
 
               <button
                 type="button"
+                onClick={onContinueAsGuest}
                 className="w-16 h-11 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign up with Facebook"
               >

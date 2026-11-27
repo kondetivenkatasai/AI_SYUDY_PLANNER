@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { Eye, EyeOff, AlertCircle, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 
-export default function Login({ onSwitchToRegister }) {
+export default function Login({ onSwitchToRegister, onContinueAsGuest }) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -141,6 +141,7 @@ export default function Login({ onSwitchToRegister }) {
 
                   {/* HANDS (2D Cover Eyes Animation on Password Input) */}
                   <g className="transition-all duration-300 ease-out" style={{
+                    transformOrigin: '50px 58px',
                     transform: isHandsCovering 
                       ? 'translateY(-16px)' 
                       : isHandsPeeking 
@@ -162,6 +163,21 @@ export default function Login({ onSwitchToRegister }) {
                 <span>{error}</span>
               </div>
             )}
+
+            {/* Quick Demo Credentials Pill */}
+            <div className="flex items-center justify-between mb-2 px-1">
+              <span className="text-[11px] font-medium text-slate-500">Demo account:</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail('student@studymind.ai');
+                  setPassword('password123');
+                }}
+                className="text-[11px] font-semibold text-[#8c5c68] hover:underline cursor-pointer bg-[#8c5c68]/10 hover:bg-[#8c5c68]/20 px-2.5 py-0.5 rounded-full transition"
+              >
+                Auto-fill student@studymind.ai
+              </button>
+            </div>
 
             <form onSubmit={handleSubmit} className="space-y-3.5 mt-4">
               <div>
@@ -226,6 +242,16 @@ export default function Login({ onSwitchToRegister }) {
                   </>
                 )}
               </button>
+
+              {/* Instant Guest / Skip Auth Bypass Button */}
+              <button
+                type="button"
+                onClick={onContinueAsGuest || (() => login({ email: 'student@studymind.ai', password: 'password123' }))}
+                className="w-full mt-2.5 py-3 rounded-2xl border-2 border-[#8c5c68]/30 hover:border-[#8c5c68] bg-white hover:bg-slate-50 text-[#6d4551] font-bold text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow-xs active:scale-[0.99]"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#8c5c68]" />
+                <span>⚡ Continue as Guest (Skip Authentication)</span>
+              </button>
             </form>
           </div>
 
@@ -239,6 +265,7 @@ export default function Login({ onSwitchToRegister }) {
             <div className="flex items-center justify-center gap-4">
               <button
                 type="button"
+                onClick={onContinueAsGuest || (() => login({ email: 'student@studymind.ai', password: 'password123' }))}
                 className="w-16 h-11 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign in with Google"
               >
@@ -252,6 +279,7 @@ export default function Login({ onSwitchToRegister }) {
 
               <button
                 type="button"
+                onClick={onContinueAsGuest || (() => login({ email: 'student@studymind.ai', password: 'password123' }))}
                 className="w-16 h-11 bg-white rounded-2xl border border-slate-200/60 shadow-md hover:shadow-lg flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign in with Apple"
               >
@@ -262,6 +290,7 @@ export default function Login({ onSwitchToRegister }) {
 
               <button
                 type="button"
+                onClick={onContinueAsGuest || (() => login({ email: 'student@studymind.ai', password: 'password123' }))}
                 className="w-16 h-11 bg-white rounded-2xl border border-slate-100 shadow-[0_4px_12px_rgba(0,0,0,0.03)] hover:bg-slate-50 flex items-center justify-center transition hover:scale-105 cursor-pointer"
                 title="Sign in with Facebook"
               >

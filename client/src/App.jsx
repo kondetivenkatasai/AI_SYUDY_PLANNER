@@ -14,7 +14,7 @@ import SettingsPage from './pages/SettingsPage';
 import { Sparkles } from 'lucide-react';
 
 export default function App() {
-  const { user, loading } = useAuth();
+  const { user, loading, continueAsGuest } = useAuth();
   const [authView, setAuthView] = useState('login'); // 'login' or 'register'
   const [activeTab, setActiveTab] = useState('dashboard');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -30,11 +30,18 @@ export default function App() {
     );
   }
 
+  // If user is null, display Login/Register with instant Guest Access / Bypass option
   if (!user) {
     return authView === 'login' ? (
-      <Login onSwitchToRegister={() => setAuthView('register')} />
+      <Login 
+        onSwitchToRegister={() => setAuthView('register')} 
+        onContinueAsGuest={continueAsGuest}
+      />
     ) : (
-      <Register onSwitchToLogin={() => setAuthView('login')} />
+      <Register 
+        onSwitchToLogin={() => setAuthView('login')} 
+        onContinueAsGuest={continueAsGuest}
+      />
     );
   }
 

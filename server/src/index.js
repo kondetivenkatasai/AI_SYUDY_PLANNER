@@ -17,30 +17,18 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Security & Middleware
-app.use(helmet());
+// Security & Headers (allowing cross-origin resources for Render & Vercel)
+app.use(helmet({
+  crossOriginResourcePolicy: false,
+  crossOriginEmbedderPolicy: false,
+}));
 
-// Dynamic CORS configuration allowing Vercel frontend domain & CLIENT_URL env var
-const allowedOrigins = [
-  'https://ai-syudy-planner-vm1b.vercel.app',
-  'http://localhost:5173',
-  'http://localhost:3000',
-  ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map(s => s.trim()) : [])
-];
-
+// Permissive CORS to allow frontend communication anywhere (Vercel, Render, local dev)
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
-      if (!origin) return callback(null, true);
-
-      // Check if origin is allowed or dynamically reflect origin for Vercel deployments
-      if (allowedOrigins.includes(origin) || allowedOrigins.includes('*') || origin.endsWith('.vercel.app')) {
-        return callback(null, true);
-      }
-
-      // Default fallback: allow origin
-      return callback(null, true);
+      // Reflect origin so all requests (Vercel, mobile, local, Render) pass without CORS block
+      callback(null, true);
     },
     credentials: true,
   })
@@ -51,14 +39,27 @@ app.use(express.json({ limit: '10mb' }));
 // Global Rate Limiter
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 300, // Limit each IP to 300 requests per window
+  max: 500, // High limit to prevent accidental rate-limiting during active study sessions
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' }
 });
 app.use('/api', apiLimiter);
 
-// Health Check
+// Health Checks (Root & /health for Render automated health checks)
+app.get('/', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'AI Study Planner API',
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date()
+  });
+});
+
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date() });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date(), service: 'AI Study Planner API' });
 });
@@ -83,13 +84,14 @@ app.use((err, req, res, next) => {
 async function startServer() {
   try {
     await initDb();
-    app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
-    });
   } catch (err) {
-    console.error('Failed to start server:', err);
-    process.exit(1);
+    console.error('Warning during DB initialization:', err.message);
   }
+
+  // Bind to 0.0.0.0 so Render port scanner can detect the active listener
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 AI Study Planner server successfully running on 0.0.0.0:${PORT}`);
+  });
 }
 
 startServer();

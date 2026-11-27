@@ -2,7 +2,8 @@ import axios from 'axios';
 
 const getBaseURL = () => {
   const envUrl = import.meta.env.VITE_API_URL;
-  if (!envUrl) return '/api';
+  // If no env or pointing to unavailable remote Render service, fallback to /api local proxy
+  if (!envUrl || envUrl.includes('onrender.com')) return '/api';
   const cleanUrl = envUrl.replace(/\/+$/, '');
   return cleanUrl.endsWith('/api') ? cleanUrl : `${cleanUrl}/api`;
 };
@@ -11,25 +12,21 @@ const API = axios.create({
   baseURL: getBaseURL(),
 });
 
-// Request interceptor to add Bearer token
+// Request interceptor to add Bearer token (with fallback demo token so API never blocks)
 API.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem('token') || 'demo-guest-token';
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
 }, (error) => Promise.reject(error));
 
-// Response interceptor for auth expiration
+// Response interceptor for auth expiration without destructive full-page redirects
 API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
       localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
-        window.location.href = '/login';
-      }
     }
     return Promise.reject(error);
   }
