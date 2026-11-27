@@ -1,7 +1,8 @@
 import pg from 'pg';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import Database from 'better-sqlite3';
-import { drizzle as drizzleSqlite } from 'drizzle-orm/better-sqlite3';
+import initSqlJs from 'sql.js';
+import { drizzle as drizzleSqlJs } from 'drizzle-orm/sql-js';
+import fs from 'fs';
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 import * as schema from './schema.js';
@@ -150,11 +151,13 @@ export async function initDb() {
   } catch (err) {
     console.warn(`⚠️ PostgreSQL unavailable (${err.message}). Using SQLite local database for instant, zero-setup execution.`);
     
-    // 2. Seamless local SQLite fallback
-    const sqlite = new Database('./ai_study_planner.db');
-    sqlite.pragma('journal_mode = WAL');
+    // 2. Seamless pure-JS SQLite fallback (zero native C++ build dependencies)
+    const SQL = await initSqlJs();
+    const dbPath = './ai_study_planner.db';
+    const fileBuffer = fs.existsSync(dbPath) ? fs.readFileSync(dbPath) : null;
+    const sqldb = fileBuffer ? new SQL.Database(fileBuffer) : new SQL.Database();
 
-    sqlite.exec(`
+    sqldb.run(`
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -259,11 +262,20 @@ export async function initDb() {
       );
     `);
 
-    db = drizzleSqlite(sqlite, { schema });
+    db = drizzleSqlJs(sqldb, { schema });
     isPostgres = false;
-    await seedInitialData(db, false, sqlite);
-    console.log('✅ SQLite database initialized and ready.');
-    return { db, isPostgres: false, sqlite };
+    await seedInitialData(db, false, sqldb);
+    fs.writeFileSync(dbPath, Buffer.from(sqldb.export()));
+
+    // Periodically persist SQLite changes to disk
+    setInterval(() => {
+      try {
+        fs.writeFileSync(dbPath, Buffer.from(sqldb.export()));
+      } catch (_) {}
+    }, 10000).unref();
+
+    console.log('✅ SQLite (sql.js) database initialized and ready.');
+    return { db, isPostgres: false, sqldb };
   }
 }
 
@@ -280,45 +292,50 @@ async function seedInitialData(database, isPg, sqliteInstance) {
     const passwordHash = await bcrypt.hash('password123', salt);
 
     if (!isPg && sqliteInstance) {
-      sqliteInstance.prepare(`
-        INSERT OR IGNORE INTO users (id, name, email, password_hash, avatar_url)
-        VALUES (1, 'Demo Student', 'student@studymind.ai', ?, 'https://api.dicebear.com/7.x/avataaars/svg?seed=DemoStudent')
-      `).run(passwordHash);
+      const userCount = sqliteInstance.exec('SELECT COUNT(*) FROM users')[0]?.values?.[0]?.[0] || 0;
+      if (userCount > 0) return;
 
-      sqliteInstance.prepare(`
-        INSERT OR IGNORE INTO user_settings (user_id, study_hours_per_day, preferred_study_time, learning_style, theme)
-        VALUES (1, 4, 'Morning', 'Visual', 'dark')
-      `).run();
+      sqliteInstance.run(
+        `INSERT OR IGNORE INTO users (id, name, email, password_hash, avatar_url)
+         VALUES (1, 'Demo Student', 'student@studymind.ai', ?, 'https://api.dicebear.com/7.x/avataaars/svg?seed=DemoStudent')`,
+        [passwordHash]
+      );
 
-      sqliteInstance.prepare(`
-        INSERT OR IGNORE INTO subjects (id, user_id, name, color, icon, priority, exam_date)
-        VALUES 
-          (1, 1, 'Advanced Mathematics', '#6366f1', 'BookOpen', 'High', '2026-12-15'),
-          (2, 1, 'Computer Architecture & OS', '#10b981', 'Cpu', 'High', '2026-12-20'),
-          (3, 1, 'Artificial Intelligence & ML', '#f59e0b', 'Bot', 'Medium', '2026-12-24')
-      `).run();
+      sqliteInstance.run(
+        `INSERT OR IGNORE INTO user_settings (user_id, study_hours_per_day, preferred_study_time, learning_style, theme)
+         VALUES (1, 4, 'Morning', 'Visual', 'dark')`
+      );
 
-      sqliteInstance.prepare(`
-        INSERT OR IGNORE INTO topics (subject_id, user_id, title, difficulty, estimated_hours, status)
-        VALUES 
-          (1, 1, 'Multivariable Calculus & Partial Derivatives', 'Hard', 4, 'Mastered'),
-          (1, 1, 'Differential Equations & Laplacians', 'Medium', 3, 'In Progress'),
-          (2, 1, 'Process Synchronization & Mutex Locking', 'Hard', 4, 'Mastered'),
-          (3, 1, 'Neural Networks & Deep Learning', 'Hard', 5, 'In Progress')
-      `).run();
+      sqliteInstance.run(
+        `INSERT OR IGNORE INTO subjects (id, user_id, name, color, icon, priority, exam_date)
+         VALUES 
+           (1, 1, 'Advanced Mathematics', '#6366f1', 'BookOpen', 'High', '2026-12-15'),
+           (2, 1, 'Computer Architecture & OS', '#10b981', 'Cpu', 'High', '2026-12-20'),
+           (3, 1, 'Artificial Intelligence & ML', '#f59e0b', 'Bot', 'Medium', '2026-12-24')`
+      );
 
-      sqliteInstance.prepare(`
-        INSERT OR IGNORE INTO study_plans (id, user_id, title, target_exam_date, daily_hours, ai_strategy_summary)
-        VALUES (1, 1, 'Semester Mastery Strategy', '2026-12-20', 4, 'Focused high-retention schedule prioritizing complex Operating Systems and Multivariable Calculus concepts with active recall intervals.')
-      `).run();
+      sqliteInstance.run(
+        `INSERT OR IGNORE INTO topics (subject_id, user_id, title, difficulty, estimated_hours, status)
+         VALUES 
+           (1, 1, 'Multivariable Calculus & Partial Derivatives', 'Hard', 4, 'Mastered'),
+           (1, 1, 'Differential Equations & Laplacians', 'Medium', 3, 'In Progress'),
+           (2, 1, 'Process Synchronization & Mutex Locking', 'Hard', 4, 'Mastered'),
+           (3, 1, 'Neural Networks & Deep Learning', 'Hard', 5, 'In Progress')`
+      );
+
+      sqliteInstance.run(
+        `INSERT OR IGNORE INTO study_plans (id, user_id, title, target_exam_date, daily_hours, ai_strategy_summary)
+         VALUES (1, 1, 'Semester Mastery Strategy', '2026-12-20', 4, 'Focused high-retention schedule prioritizing complex Operating Systems and Multivariable Calculus concepts with active recall intervals.')`
+      );
 
       const todayStr = new Date().toISOString().split('T')[0];
-      sqliteInstance.prepare(`
-        INSERT OR IGNORE INTO study_sessions (study_plan_id, user_id, subject_id, title, date, start_time, end_time, duration_minutes, status, notes)
-        VALUES 
-          (1, 1, 1, 'Multivariable Calculus Problem Set Review', ?, '09:00', '10:30', 90, 'Completed', 'Reviewed gradient vectors and Lagrange multipliers.'),
-          (1, 1, 2, 'Operating Systems Mutex Lock Implementation', ?, '14:00', '15:30', 90, 'Pending', 'Practice semaphore and deadlock avoidance scenarios.')
-      `).run(todayStr, todayStr);
+      sqliteInstance.run(
+        `INSERT OR IGNORE INTO study_sessions (study_plan_id, user_id, subject_id, title, date, start_time, end_time, duration_minutes, status, notes)
+         VALUES 
+           (1, 1, 1, 'Multivariable Calculus Problem Set Review', ?, '09:00', '10:30', 90, 'Completed', 'Reviewed gradient vectors and Lagrange multipliers.'),
+           (1, 1, 2, 'Operating Systems Mutex Lock Implementation', ?, '14:00', '15:30', 90, 'Pending', 'Practice semaphore and deadlock avoidance scenarios.')`,
+        [todayStr, todayStr]
+      );
 
       console.log('✅ Demo data seeded successfully for student@studymind.ai');
       return;
